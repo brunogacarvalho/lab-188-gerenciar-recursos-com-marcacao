@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 188 - Gerenciar Recursos com Marcação</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="lab-tag">AWS re/Start - Escola da Nuvem | Lab 188</span>
+      <h1>Gerenciar Recursos com Marcação (Tagging)</h1>
+      <p class="subtitle">Gerenciamento e automação de instâncias Amazon EC2 por meio de tags utilizando AWS CLI (filtros e consultas JMESPath), atualização em lote via Bash e scripts em AWS SDK para PHP (stop/start e política tag-or-terminate).</p>
+    </div>
+  </header>
+<br>
+  <main class="container">
+    <section>
+      <h2>Objetivo</h2>
+      <p>Aplicar tags personalizadas em recursos existentes da AWS, localizar instâncias EC2 de forma precisa com filtros e consultas JMESPath na AWS CLI e automatizar ações de desligamento, inicialização e encerramento por conformidade com o AWS SDK para PHP.</p>
+    </section>
+
+    <section>
+      <h2>Recursos e Ferramentas Utilizados</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3>AWS CLI & JMESPath</h3>
+          <p>Comandos <code>describe-instances</code> e <code>create-tags</code> com <code>--filter</code>, <code>--query</code> e <code>--output text</code>.</p>
+        </div>
+        <div class="service-card">
+          <h3>Bash Script</h3>
+          <p><code>change-resource-tags.sh</code> para atualizar em lote a tag <code>Version</code> das instâncias <code>development</code>.</p>
+        </div>
+        <div class="service-card">
+          <h3>AWS SDK para PHP</h3>
+          <p><code>stopinator.php</code> (stop/start por tags) e <code>terminate-instances.php</code> (política <code>tag-or-terminate</code>).</p>
+        </div>
+        <div class="service-card">
+          <h3>Amazon EC2 & VPC</h3>
+          <p><code>Lab VPC</code>, instância <code>CommandHost</code> e sub-rede privada em <code>us-west-2</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Estratégia de Tags</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tag (Chave)</th>
+              <th>Valores no Lab</th>
+              <th>Finalidade</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Project</code></td>
+              <td><code>ERPSystem</code> / <code>Experiment1</code></td>
+              <td>Identifica o projeto proprietário da instância</td>
+            </tr>
+            <tr>
+              <td><code>Version</code></td>
+              <td><code>1.0</code> → <code>1.1</code></td>
+              <td>Controla a versão aplicada apenas ao ambiente <code>development</code></td>
+            </tr>
+            <tr>
+              <td><code>Environment</code></td>
+              <td><code>development</code>, <code>staging</code>, <code>production</code></td>
+              <td>Define o estágio e serve de critério para a política <code>tag-or-terminate</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Etapas Realizadas e Resultados</h2>
+      <ol>
+        <li><strong>Consultas JMESPath:</strong> Filtragem das instâncias <code>ERPSystem</code> exibindo <code>ID</code>, <code>AZ</code>, <code>Project</code>, <code>Environment</code> e <code>Version</code>.</li>
+        <li><strong>Atualização em Lote:</strong> Execução de <code>change-resource-tags.sh</code>, alterando apenas <code>i-08752d3495a40ed86</code> e <code>i-0099332df3ef2fd45</code> para <code>Version: 1.1</code>.</li>
+        <li><strong>Stop/Start Automatizado:</strong> Ajuste de <code>try/catch</code> no <code>stopinator.php</code> para pular regiões bloqueadas e execução em <code>us-west-2</code> nas duas instâncias de desenvolvimento.</li>
+        <li><strong>Tag-or-Terminate:</strong> Execução de <code>terminate-instances.php</code> em <code>subnet-00f460b509faf87a5</code> encerrando instâncias sem a tag <code>Environment</code>.</li>
+      </ol>
+    </section>
+
+    <section class="flashcards-section">
+      <h2>Flashcards de Revisão</h2>
+      <div class="flashcard-box">
+        <div class="flashcard-counter" id="card-counter">Cartão 1 de 8</div>
+        <div class="flashcard-question" id="card-question"></div>
+        <div class="flashcard-answer" id="card-answer"></div>
+        <div class="flashcard-controls">
+          <button type="button" id="prev-btn">Anterior</button>
+          <button type="button" class="primary-btn" id="toggle-btn">Mostrar resposta</button>
+          <button type="button" id="next-btn">Próximo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Documentação técnica desenvolvida por <strong>Bruno Carvalho</strong> - Programa AWS re/Start (Escola da Nuvem).</p>
+      <p><a href="https://github.com/brunogacarvalho/lab-188-gerenciar-recursos-com-marcacao" target="_blank" rel="noopener">Repositório no GitHub</a> | <a href="https://brunogacarvalho.github.io/aws-indice-labs/" target="_blank" rel="noopener">Catálogo de Laboratórios</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const flashcards = [
+      {
+        q: "Qual é a diferença entre --filter e --query na AWS CLI?",
+        a: "--filter reduz quais recursos a API da AWS retorna (filtragem no servidor), enquanto --query usa JMESPath para formatar e selecionar campos da resposta (filtragem no cliente)."
+      },
+      {
+        q: "Para que serve a sintaxe Tags[?Key==`Project`] | [0].Value no JMESPath?",
+        a: "Ela busca no array Tags o item cuja chave (Key) seja 'Project', pega o primeiro resultado encontrado e retorna apenas o seu valor (Value)."
+      },
+      {
+        q: "Por que usar --output text em scripts Bash como o change-resource-tags.sh?",
+        a: "Porque ele retorna apenas os valores puros (como IDs de instância) sem formatação JSON, facilitando armazená-los em uma variável e repassá-los para outro comando."
+      },
+      {
+        q: "O que faz o comando aws ec2 create-tags quando uma tag com a mesma chave já existe?",
+        a: "Ele sobrescreve o valor anterior da tag (no laboratório, alterou Version de 1.0 para 1.1)."
+      },
+      {
+        q: "Qual é a função dos parâmetros -t e -s no script stopinator.php?",
+        a: "-t define o filtro de tags no formato chave=valor;chave=valor, e -s (booleano) faz o script iniciar (start) as instâncias em vez de pará-las (stop)."
+      },
+      {
+        q: "O que acontece se o stopinator.php for executado sem o parâmetro -t?",
+        a: "Ele identifica e desliga todas as instâncias EC2 em execução na conta."
+      },
+      {
+        q: "Como funciona a política de governança 'tag-or-terminate'?",
+        a: "Um processo automatizado verifica recursos em busca de tags obrigatórias (como Environment) e encerra automaticamente aqueles que não estiverem em conformidade."
+      },
+      {
+        q: "Por que adicionar um bloco try/catch no stopinator.php ao percorrer várias regiões?",
+        a: "Para capturar erros de permissão em regiões bloqueadas pela conta/laboratório e continuar verificando as demais regiões sem interromper o script."
+      }
+    ];
+
+    let currentIndex = 0;
+    const counterEl = document.getElementById("card-counter");
+    const questionEl = document.getElementById("card-question");
+    const answerEl = document.getElementById("card-answer");
+    const toggleBtn = document.getElementById("toggle-btn");
+
+    function renderCard() {
+      const card = flashcards[currentIndex];
+      counterEl.textContent = `Cartão ${currentIndex + 1} de ${flashcards.length}`;
+      questionEl.textContent = card.q;
+      answerEl.textContent = card.a;
+      answerEl.classList.remove("visible");
+      toggleBtn.textContent = "Mostrar resposta";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const isVisible = answerEl.classList.toggle("visible");
+      toggleBtn.textContent = isVisible ? "Ocultar resposta" : "Mostrar resposta";
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+      renderCard();
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % flashcards.length;
+      renderCard();
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
