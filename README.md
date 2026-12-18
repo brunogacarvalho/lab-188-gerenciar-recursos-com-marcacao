@@ -1,4 +1,4 @@
-# Lab 188 - Gerenciar Recursos com Marcação (Tagging)
+# Lab 25 - Lab 188 - Gerenciar Recursos com Marcação (Tagging)
 
 Documentação do laboratório prático **Managing Resources with Tagging**, realizado durante o programa **AWS re/Start** em parceria com a **Escola da Nuvem**.
 
